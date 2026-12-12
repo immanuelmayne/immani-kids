@@ -1,0 +1,52 @@
+/* Character animations */
+.char { position:fixed; cursor:pointer; z-index:2; filter:drop-shadow(0 8px 6px #2b235033); }
+.char svg { width:100%; height:100%; overflow:visible; }
+.char:has(.bubble.show) { z-index:20; } /* whoever is talking comes in front of the buttons */
+.char.hop { animation:hop .7s cubic-bezier(.3,1.6,.5,1); }
+@keyframes hop { 0%,100% { translate:0 0 } 40% { translate:0 -60px; rotate:-8deg } 70% { translate:0 0; scale:1.15 .85 } }
+
+.bloop .wave { transform-origin:84px 100px; animation:wave 1.4s ease-in-out infinite; }
+@keyframes wave { 0%,100% { transform:rotate(0) } 50% { transform:rotate(-28deg) } }
+.bloop .bulb { animation:glow 1.2s ease-in-out infinite alternate; }
+@keyframes glow { to { fill:#ffc23d; } }
+.bloop .heart { transform-origin:60px 110px; animation:beat .9s ease-in-out infinite; }
+@keyframes beat { 50% { transform:scale(1.25) } }
+.eyes { transform-box:fill-box; transform-origin:center; animation:blink 4s infinite; }
+@keyframes blink { 0%,92%,100% { transform:scaleY(1) } 95% { transform:scaleY(.1) } }
+.float { animation:float 3s ease-in-out infinite; }
+@keyframes float { 50% { transform:translateY(-14px) } }
+
+.twinkle { animation:twirl 6s linear infinite; }
+@keyframes twirl { 0% { transform:rotate(0) scale(1) } 25% { transform:rotate(20deg) scale(1.1) } 50% { transform:rotate(0) scale(1) } 75% { transform:rotate(-20deg) scale(1.1) } 100% { transform:rotate(0) } }
+
+.mochi .ear { transform-box:fill-box; transform-origin:bottom center; }
+.mochi .ear.l { animation:twitch 3s infinite; } .mochi .ear.r { animation:twitch 3s infinite .4s; }
+@keyframes twitch { 0%,85%,100% { transform:rotate(0) } 90% { transform:rotate(-14deg) } 95% { transform:rotate(10deg) } }
+.peek { animation:peek 9s ease-in-out infinite; }
+@keyframes peek { 0%,15%,85%,100% { transform:translateY(85%) } 25%,75% { transform:translateY(8%) } }
+
+.flyer { position:fixed; left:0; width:150px; height:75px; z-index:4; cursor:pointer; animation:fly 14s linear infinite; }
+.flyer svg { width:100%; height:100%; overflow:visible; }
+.flyer.loop svg { animation:loopdeloop .9s cubic-bezier(.4,0,.3,1); }
+@keyframes loopdeloop { 0% { transform:rotate(0) scale(1); } 50% { transform:rotate(-200deg) scale(1.4); } 100% { transform:rotate(-360deg) scale(1); } }
+.flyer.loop .zoomy .flame { animation-duration:.06s; }
+.flyer .bubble { bottom:110%; }
+@keyframes fly { 0% { transform:translate(-200px, 0) rotate(-6deg) } 25% { transform:translate(25vw, -30px) rotate(4deg) } 50% { transform:translate(55vw, 10px) rotate(-4deg) } 75% { transform:translate(85vw, -25px) rotate(5deg) } 100% { transform:translate(calc(100vw + 200px), 0) rotate(-6deg) } }
+.zoomy .flame { transform-box:fill-box; transform-origin:right center; animation:flicker .15s infinite alternate; }
+@keyframes flicker { to { transform:scaleX(1.35) scaleY(.85) } }
+
+.hoot .owlhead { transform-origin:70px 100px; animation:nono 1.6s ease-in-out infinite; }
+@keyframes nono { 0%,100% { transform:rotate(0) } 25% { transform:rotate(-10deg) } 75% { transform:rotate(10deg) } }
+.hoot .sign { transform-origin:124px 160px; animation:signwave 2s ease-in-out infinite; }
+@keyframes signwave { 50% { transform:rotate(8deg) } }
+
+.bubble { position:absolute; bottom:100%; left:50%; translate:-50% 0; width:max-content; max-width:240px; background:#fff; color:#2b2350; font:700 14px "Segoe UI",sans-serif; padding:10px 14px; border-radius:18px; border:3px solid #2b2350; opacity:0; scale:.3; transform-origin:bottom center; transition:opacity .2s, scale .35s cubic-bezier(.3,1.6,.5,1); pointer-events:none; text-align:center; }
+.bubble::after { content:''; position:absolute; top:100%; left:50%; margin-left:-8px; border:8px solid transparent; border-top-color:#2b2350; }
+.bubble.show { opacity:1; scale:1; }
+
+.confetti { position:fixed; width:10px; height:10px; pointer-events:none; z-index:50; }
+.sparkle { position:fixed; pointer-events:none; z-index:50; font-size:16px; }
+.bg-bubble { position:fixed; bottom:-60px; border-radius:50%; background:#ffffff88; border:2px solid #ffffffcc; pointer-events:none; animation:rise linear infinite; }
+@keyframes rise { to { transform:translateY(-115vh) translateX(40px); } }
+.pop-in { animation:popin .6s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes popin { from { opacity:0; transform:scale(.4) translateY(30px); } }

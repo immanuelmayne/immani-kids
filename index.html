@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Immani Kids</title>
+<meta name="theme-color" content="#7c5cff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Immani Kids">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="characters.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header id="top">
+    <div id="logo"></div>
+    <div id="brand">Immani Kids</div>
+    <button id="stylebtn" aria-label="My Style">🎨</button>
+    <button id="parentbtn" aria-label="Parents">🔒</button>
+  </header>
+
+  <main id="home">
+    <div class="sun"></div>
+    <div class="cloud" style="top:12%;animation-duration:45s">☁️</div>
+    <div class="cloud" style="top:48%;animation-duration:60s;animation-delay:-25s;font-size:46px">☁️</div>
+    <div class="flyer" id="zoomy"></div>
+    <div class="char" id="twinkle" title="Tap me!"></div>
+
+    <section class="box">
+      <h1 id="title"></h1>
+      <p class="sub" id="greet"></p>
+      <form id="f"><input id="q" placeholder="Search or type a website" autocomplete="off" enterkeyhint="search"><button aria-label="Search">🔍</button></form>
+      <p class="safe">✨ Safe searching is always on</p>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <div class="char float" id="bloop" title="Tap me!"></div>
+    <div class="char peek" id="mochi" title="Tap me!"></div>
+    <svg class="hills" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70 Q150 10 300 60 T600 55 T900 50 T1200 60 V120 H0Z" fill="#8fe3a8"/><path d="M0 95 Q200 50 400 90 T800 85 T1200 90 V120 H0Z" fill="#5fcf85"/></svg>
+  </main>
+
+  <!-- Blocked -->
+  <div id="blocked" class="sheet" hidden>
+    <div class="pop-in center">
+      <div id="hoot" class="float"></div>
+      <h2>Hoot hoot! Not this way!</h2>
+      <p id="blockwhy"></p>
+      <p class="dim">If you think this is a mistake, ask a grown-up.</p>
+      <button class="big" id="blockok">🏠 Take me somewhere fun!</button>
+    </div>
+  </div>
+
+  <!-- My Style -->
+  <div id="stylesheet" class="sheet light" hidden>
+    <div class="panel">
+      <button class="close" data-close>✕</button>
+      <h2>🎨 My Style</h2>
+      <p class="dim">Make Immani Kids yours! Changes happen right away.</p>
+      <h3>✨ Finger trail</h3><div class="choices" data-k="trail"></div>
+      <h3>💥 When I tap</h3><div class="choices" data-k="tap"></div>
+      <h3>🌈 Colours</h3><div class="choices" data-k="theme"></div>
+      <div id="playground">👆 Swipe and tap here to try it!</div>
+      <button class="big" data-close>All done! 🎉</button>
+    </div>
+  </div>
+
+  <!-- Parents -->
+  <div id="parents" class="sheet light" hidden>
+    <div class="panel">
+      <button class="close" data-close>✕</button>
+      <div id="pinview">
+        <h2>🔒 Parents only</h2>
+        <p id="pinmsg" class="dim"></p>
+        <input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN">
+        <button class="big" id="pinok">Unlock</button>
+        <p class="err" id="pinerr"></p>
+      </div>
+      <div id="parentview" hidden>
+        <h2>👪 Parent settings</h2>
+        <p class="dim">Adult, gambling and unsafe-chat sites and rude searches are always blocked.</p>
+        <h3>🔎 Search with</h3>
+        <div class="lockrow"><button class="pill" data-engine="kiddle">Kiddle (for kids)</button><button class="pill" data-engine="google">Google SafeSearch</button></div>
+        <h3>🚫 Also block these sites</h3>
+        <textarea id="blockedsites" placeholder="tiktok.com&#10;roblox.com"></textarea>
+        <h3>✅ Always allow these sites</h3>
+        <textarea id="allowedsites" placeholder="reddit.com"></textarea>
+        <h3>🔑 New PIN (leave empty to keep)</h3>
+        <input id="newpin" type="password" inputmode="numeric" maxlength="12">
+        <button class="big" id="psave">Save</button> <span id="psaved"></span>
+        <h3>⏰ Break time</h3>
+        <p class="dim" id="lockstatus"></p>
+        <div class="lockrow">
+          <button class="pill" data-min="15">15 min</button><button class="pill" data-min="30">30 min</button>
+          <button class="pill" data-min="60">1 hour</button><button class="pill" data-min="120">2 hours</button>
+          <button class="pill" data-min="-1">Until I unlock it</button>
+        </div>
+        <div class="lockrow">Until <input type="time" id="locktime"> <button class="pill" id="locktimebtn">Lock until then</button></div>
+        <p class="err" id="lockerr"></p>
+        <h3>🕘 Recent</h3>
+        <div id="hist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Break time lock -->
+  <div id="lockscreen" hidden>
+    <div class="nightsky"></div>
+    <div class="center">
+      <div id="sleepy" class="float"></div>
+      <h2>Break time! 😴</h2>
+      <p class="lockmsg">Time to play, read a book or go outside! 🌳⚽📚</p>
+      <div id="lockcount"></div>
+      <button class="big ghost" id="lockgrown">🔒 Grown-up unlock</button>
+      <div id="lockpinrow" hidden>
+        <input id="lockpin" type="password" inputmode="numeric" maxlength="12" placeholder="Parent PIN">
+        <button class="big ghost" id="lockpinok">Unlock</button>
+        <p class="err" id="lockpinerr"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="characters.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
