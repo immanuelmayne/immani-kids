@@ -20,7 +20,8 @@ const BLOCK_SEARCH = /\b(porn\w*|sex\w*|xxx|nude\w*|naked|nsfw|hentai|boobs?|tit
 const cleanHost = (s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
 const hostMatches = (host, list) => list.some((d) => d && (host === d || host.endsWith('.' + d)));
 
-let parent = store.get('parent', { pinHash: null, blocked: [], allowed: [], engine: 'kiddle', lock: 0 });
+let parent = Object.assign({ pinHash: null, blocked: [], allowed: [], engine: 'kiddle', lock: 0,
+  night: { on: false, start: '20:00', end: '07:00' }, nightSkip: 0 }, store.get('parent', {}));
 const saveParent = () => store.set('parent', parent);
 
 function siteBlockReason(url) {
@@ -217,30 +218,68 @@ $('psave').onclick = async () => {
 
 // ---------- Break time (lock) ----------
 let lockTick = null;
-const lockedNow = () => parent.lock === -1 || parent.lock > Date.now();
+const manualLock = () => (parent.lock === -1 || parent.lock > Date.now() ? parent.lock : 0);
+// If it's night-mode time right now, returns when night mode ends (ms); otherwise 0.
+function nightEndsAt(n, now = new Date()) {
+  if (!n || !n.on) return 0;
+  const [sh, sm] = n.start.split(':').map(Number), [eh, em] = n.end.split(':').map(Number);
+  const mins = now.getHours() * 60 + now.getMinutes(), s = sh * 60 + sm, e = eh * 60 + em;
+  if (s === e) return 0;
+  if (!(s < e ? mins >= s && mins < e : mins >= s || mins < e)) return 0;
+  const end = new Date(now); end.setHours(eh, em, 0, 0);
+  if (end <= now) end.setDate(end.getDate() + 1);
+  return end.getTime();
+}
+function lockState() {
+  const m = manualLock(); if (m) return { until: m, night: false };
+  const ne = nightEndsAt(parent.night);
+  return ne && parent.nightSkip < ne ? { until: ne, night: true } : { until: 0, night: false };
+}
+const lockedNow = () => lockState().until !== 0;
 const timeText = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 function updateLockStatus() {
-  $('lockstatus').textContent = !lockedNow() ? 'Lock Immani Kids for a break:' : parent.lock === -1 ? 'Locked until you unlock it.' : `Locked until ${timeText(parent.lock)}.`;
+  const st = lockState();
+  $('lockstatus').textContent = !st.until ? 'Lock Immani Kids for a break:' : st.night ? `Night mode until ${timeText(st.until)}.`
+    : st.until === -1 ? 'Locked until you unlock it.' : `Locked until ${timeText(st.until)}.`;
 }
 function renderLock() {
-  const on = lockedNow();
-  if (!on && parent.lock) { parent.lock = 0; saveParent(); }
+  if (!manualLock() && parent.lock) { parent.lock = 0; saveParent(); }
+  const st = lockState(), on = st.until !== 0;
   const was = !$('lockscreen').hidden;
   $('lockscreen').hidden = !on;
+  $('lockscreen').classList.toggle('night', st.night);
+  $('locktitle').textContent = st.night ? 'Night night! 🌙' : 'Break time! 😴';
+  $('lockmsg').textContent = st.night ? 'Immani Kids is sleeping. Time for bed. Sweet dreams! 💤' : 'Time to play, read a book or go outside! 🌳⚽📚';
   clearInterval(lockTick); lockTick = null;
   if (on) {
     document.querySelectorAll('.sheet').forEach((s) => { s.hidden = true; });
     if (!was) { $('lockpinrow').hidden = true; $('lockgrown').hidden = false; }
     const tick = () => {
-      if (!lockedNow()) return renderLock();
-      if (parent.lock === -1) { $('lockcount').textContent = 'Until a grown-up unlocks it 🔐'; return; }
-      const s = Math.ceil((parent.lock - Date.now()) / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-      $('lockcount').textContent = `Back in ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(s % 60).padStart(2, '0')} · at ${timeText(parent.lock)} ⏰`;
+      const t = lockState();
+      if (!t.until) return renderLock();
+      if (t.until === -1) { $('lockcount').textContent = 'Until a grown-up unlocks it 🔐'; return; }
+      if (t.night) { $('lockcount').textContent = `Wakes up at ${timeText(t.until)} ☀️`; return; }
+      const s = Math.ceil((t.until - Date.now()) / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+      $('lockcount').textContent = `Back in ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(s % 60).padStart(2, '0')} · at ${timeText(t.until)} ⏰`;
     };
     tick(); lockTick = setInterval(tick, 1000);
   } else if (was) confetti(innerWidth / 2, innerHeight / 2, 90);
   updateLockStatus();
 }
+setInterval(() => { if (lockedNow() === $('lockscreen').hidden) renderLock(); }, 15000); // night mode starting / ending
+
+// Night mode settings (parent panel)
+$('parentbtn').addEventListener('click', () => {
+  $('nighton').checked = !!parent.night.on; $('nightstart').value = parent.night.start; $('nightend').value = parent.night.end; $('nightsaved').textContent = '';
+});
+$('nightsave').onclick = () => {
+  if (!parentOk) return;
+  const n = { on: $('nighton').checked, start: $('nightstart').value, end: $('nightend').value };
+  if (!n.start || !n.end || n.start === n.end) { $('nightsaved').textContent = 'Pick two different times.'; return; }
+  parent.night = n; parent.nightSkip = 0; saveParent();
+  $('nightsaved').textContent = n.on ? `Saved ✔ Sleeps ${n.start}–${n.end}` : 'Saved ✔ Night mode is off';
+  renderLock();
+};
 function startBreak(until) { if (!parentOk) return; parent.lock = until; saveParent(); renderLock(); }
 document.querySelectorAll('[data-min]').forEach((b) => b.onclick = () => { const m = +b.dataset.min; startBreak(m === -1 ? -1 : Date.now() + m * 60000); });
 $('locktimebtn').onclick = () => {
@@ -252,7 +291,10 @@ $('locktimebtn').onclick = () => {
 $('lockgrown').onclick = () => { $('lockgrown').hidden = true; $('lockpinrow').hidden = false; $('lockpinerr').textContent = ''; $('lockpin').value = ''; $('lockpin').focus(); };
 async function openWithPin() {
   if ((await hashPin($('lockpin').value.trim())) !== parent.pinHash) { $('lockpinerr').textContent = 'Wrong PIN.'; $('lockpin').value = ''; return; }
-  parent.lock = 0; saveParent(); renderLock();
+  parent.lock = 0;
+  const ne = nightEndsAt(parent.night);
+  if (ne) parent.nightSkip = ne; // unlocked for the rest of tonight only
+  saveParent(); renderLock();
 }
 $('lockpinok').onclick = openWithPin;
 $('lockpin').addEventListener('keydown', (e) => e.key === 'Enter' && openWithPin());

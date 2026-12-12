@@ -78,6 +78,10 @@ form button { width:52px; height:48px; border-radius:24px; background:var(--purp
 /* Break time */
 #lockscreen { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; color:#fff; background:linear-gradient(180deg,#1d1846,#3b2f7a 60%,#5a4aa6); overflow:hidden; }
 #lockscreen[hidden] { display:none; }
+#lockscreen.night { background:linear-gradient(180deg,#0b0a24,#1a1550 60%,#2c2470); }
+.switch { display:inline-flex; align-items:center; gap:6px; }
+.switch input { width:22px !important; height:22px; margin:0 !important; accent-color:var(--purple); }
+#nightsaved { color:#1a9c5b; font-weight:700; }
 .nightsky { position:absolute; inset:0; pointer-events:none; animation:twinkle 3s ease-in-out infinite alternate;
   background-image:radial-gradient(2px 2px at 10% 20%,#fff,transparent),radial-gradient(2px 2px at 30% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#fff,transparent),
   radial-gradient(2px 2px at 75% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 80%,#fff,transparent),radial-gradient(2px 2px at 20% 90%,#fff,transparent),

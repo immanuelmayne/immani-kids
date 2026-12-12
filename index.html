@@ -100,6 +100,14 @@
         </div>
         <div class="lockrow">Until <input type="time" id="locktime"> <button class="pill" id="locktimebtn">Lock until then</button></div>
         <p class="err" id="lockerr"></p>
+        <h3>🌙 Night mode</h3>
+        <p class="dim">Immani Kids goes to sleep by itself every night.</p>
+        <div class="lockrow">
+          <label class="switch"><input type="checkbox" id="nighton"> On</label>
+          from <input type="time" id="nightstart" value="20:00">
+          to <input type="time" id="nightend" value="07:00">
+        </div>
+        <button class="pill" id="nightsave">Save night mode</button> <span id="nightsaved"></span>
         <h3>🕘 Recent</h3>
         <div id="hist"></div>
       </div>
@@ -111,8 +119,8 @@
     <div class="nightsky"></div>
     <div class="center">
       <div id="sleepy" class="float"></div>
-      <h2>Break time! 😴</h2>
-      <p class="lockmsg">Time to play, read a book or go outside! 🌳⚽📚</p>
+      <h2 id="locktitle">Break time! 😴</h2>
+      <p class="lockmsg" id="lockmsg">Time to play, read a book or go outside! 🌳⚽📚</p>
       <div id="lockcount"></div>
       <button class="big ghost" id="lockgrown">🔒 Grown-up unlock</button>
       <div id="lockpinrow" hidden>
