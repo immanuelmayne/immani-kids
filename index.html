@@ -100,6 +100,13 @@
         </div>
         <div class="lockrow">Until <input type="time" id="locktime"> <button class="pill" id="locktimebtn">Lock until then</button></div>
         <p class="err" id="lockerr"></p>
+        <h3>☕ "Need a break?" reminder</h3>
+        <p class="dim">Asks if they'd like a break. "Yes" opens ImmaniVerse, "No" goes back to what they were doing.</p>
+        <div class="lockrow">
+          <label class="switch"><input type="checkbox" id="remindon"> On</label>
+          every <select id="remindevery"><option>10</option><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>90</option><option>120</option></select> min
+        </div>
+        <button class="pill" id="remindsave">Save reminder</button> <span id="remindsaved"></span>
         <h3>🌙 Night mode</h3>
         <p class="dim">Immani Kids goes to sleep by itself every night.</p>
         <div class="lockrow">
@@ -110,6 +117,19 @@
         <button class="pill" id="nightsave">Save night mode</button> <span id="nightsaved"></span>
         <h3>🕘 Recent</h3>
         <div id="hist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Need a break? -->
+  <div id="breakask" class="sheet" hidden>
+    <div class="panel center breakcard">
+      <div id="breakbloop" class="float"></div>
+      <h2>Need a break? ☕</h2>
+      <p class="dim" id="breakmsg"></p>
+      <div class="breakbtns">
+        <button class="big" id="breakyes">Yes! Take me to ImmaniVerse 🚀</button>
+        <button class="big no" id="breakno">No, keep going 👍</button>
       </div>
     </div>
   </div>

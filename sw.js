@@ -1,5 +1,5 @@
 // Lets Immani Kids open instantly and work offline. Bump VERSION after changes.
-const VERSION = 'immani-kids-v2';
+const VERSION = 'immani-kids-v3';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'characters.css', 'characters.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

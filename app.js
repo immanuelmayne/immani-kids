@@ -51,6 +51,7 @@ function go(text) {
   const why = siteBlockReason(t.url);
   if (why) return showBlocked(why, text);
   addHistory(t.search ? '🔎 ' + t.q : t.url);
+  store.set('lastSite', t.url);
   confetti(innerWidth / 2, innerHeight / 2, 60);
   setTimeout(() => { location.href = t.url; }, 400);
 }
@@ -111,7 +112,7 @@ for (let i = 0; i < 8; i++) {
 
 // ---------- Sheets ----------
 document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => { b.closest('.sheet').hidden = true; });
-document.querySelectorAll('.sheet').forEach((s) => s.addEventListener('click', (e) => { if (e.target === s && s.id !== 'blocked') s.hidden = true; }));
+document.querySelectorAll('.sheet').forEach((s) => s.addEventListener('click', (e) => { if (e.target === s && s.id !== 'blocked' && s.id !== 'breakask') s.hidden = true; }));
 
 // ---------- My Style ----------
 const STYLE = {
@@ -300,6 +301,48 @@ $('lockpinok').onclick = openWithPin;
 $('lockpin').addEventListener('keydown', (e) => e.key === 'Enter' && openWithPin());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { parent = store.get('parent', parent); renderLock(); } });
 renderLock();
+
+// ---------- "Need a break?" reminder ----------
+// Every N minutes (parents choose N, or turn it off) Bloop asks if they need a break.
+// Yes → ImmaniVerse. No → back to the site they were on (or stay here).
+const IMMANIVERSE = 'https://immanuelmayne.github.io/ImmaniVerse/';
+if (parent.breakEvery === undefined) { parent.breakEvery = 30; saveParent(); }
+if (Date.now() - store.get('breakFrom', 0) > 3 * 3600000) store.set('breakFrom', Date.now()); // new session after a long gap
+let cameBack = false;
+function breakCheck() {
+  const every = parent.breakEvery;
+  if (!every || document.hidden || lockedNow() || !$('breakask').hidden) return;
+  if (document.querySelector('.sheet:not([hidden]):not(#breakask)')) return; // a panel is open
+  if (Date.now() - store.get('breakFrom', Date.now()) < every * 60000) return;
+  $('breakmsg').textContent = `You've been exploring for ${every} minutes! How about a break?`;
+  $('breakno').textContent = cameBack && store.get('lastSite', '') ? 'No, take me back 👍' : 'No, keep going 👍';
+  $('breakask').hidden = false;
+  setTimeout(() => say($('breakbloop'), pick(['Stretch time! 🙆', 'Wiggle your toes! 🦶', 'Drink some water! 💧', 'Blink blink! 👀'])), 500);
+}
+const closeBreak = () => { $('breakask').hidden = true; store.set('breakFrom', Date.now()); };
+$('breakbloop').innerHTML = Characters.bloop;
+$('breakyes').onclick = (e) => { confetti(e.clientX, e.clientY, 70); closeBreak(); setTimeout(() => { location.href = IMMANIVERSE; }, 400); };
+$('breakno').onclick = () => {
+  const back = cameBack && store.get('lastSite', '');
+  closeBreak(); cameBack = false;
+  if (back) location.href = back; // back to the site they were on
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { cameBack = true; parent = store.get('parent', parent); setTimeout(breakCheck, 300); } });
+addEventListener('pageshow', (e) => { if (e.persisted) { cameBack = true; setTimeout(breakCheck, 300); } });
+$('home').addEventListener('pointerdown', () => { cameBack = false; }); // they're using Immani Kids itself now
+setInterval(breakCheck, 10000);
+
+$('parentbtn').addEventListener('click', () => {
+  $('remindon').checked = parent.breakEvery > 0;
+  if (parent.breakEvery > 0) $('remindevery').value = String(parent.breakEvery);
+  $('remindsaved').textContent = '';
+});
+$('remindsave').onclick = () => {
+  if (!parentOk) return;
+  parent.breakEvery = $('remindon').checked ? +$('remindevery').value : 0; saveParent();
+  store.set('breakFrom', Date.now());
+  $('remindsaved').textContent = parent.breakEvery ? `Saved ✔ every ${parent.breakEvery} min` : 'Saved ✔ reminder is off';
+};
 
 // ---------- Works offline + installable ----------
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
