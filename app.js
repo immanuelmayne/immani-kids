@@ -69,6 +69,7 @@ function addHistory(s) { const h = store.get('history', []); h.unshift({ s, at: 
 
 // ---------- Home page ----------
 const SITES = [
+  ['https://immanuelmayne.github.io/ImmaniVerse/', '🚀', 'ImmaniVerse', '#c9b8ff'],
   ['https://pbskids.org', '🦄', 'PBS Kids', '#ffb3d1'], ['https://kids.nationalgeographic.com', '🐼', 'Nat Geo Kids', '#a8e6c0'],
   ['https://www.khanacademy.org', '🧮', 'Khan Academy', '#a8dcff'], ['https://scratch.mit.edu', '🐱', 'Scratch', '#ffd98a'],
   ['https://www.youtubekids.com', '📺', 'YouTube Kids', '#ffb0a8'], ['https://www.kiddle.co', '🔎', 'Kiddle', '#d5ccff'],
@@ -76,7 +77,7 @@ const SITES = [
 ];
 SITES.forEach(([url, icon, name, c], i) => {
   const a = document.createElement('a');
-  a.href = url; a.style.setProperty('--c', c); a.className = 'pop-in'; a.style.animationDelay = 0.2 + i * 0.06 + 's';
+  a.href = url; a.style.setProperty('--c', c); a.className = 'pop-in' + (i === 0 ? ' wide' : ''); a.style.animationDelay = 0.2 + i * 0.06 + 's';
   a.innerHTML = `<span>${icon}</span>${name}`;
   a.onclick = (e) => { e.preventDefault(); go(url); };
   $('grid').appendChild(a);
