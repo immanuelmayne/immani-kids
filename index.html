@@ -121,6 +121,22 @@
     </div>
   </div>
 
+  <!-- First visit: a grown-up chooses the PIN before anything else opens -->
+  <div id="setup" class="sheet light" hidden>
+    <form class="panel center" id="setupform">
+      <h2>👋 Grown-ups first!</h2>
+      <p class="dim">Choose a parent PIN to start. Keep it secret from the kids.</p>
+      <label for="setupsum" id="setupq"></label>
+      <input id="setupsum" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Answer">
+      <label for="setuppin">New PIN (4 to 12 digits)</label>
+      <input id="setuppin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="PIN">
+      <label for="setuppin2">Same PIN again</label>
+      <input id="setuppin2" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="PIN again">
+      <button class="big" id="setupok">Start Immani Kids 🎉</button>
+      <p class="err" id="setuperr" role="alert"></p>
+    </form>
+  </div>
+
   <!-- Need a break? -->
   <div id="breakask" class="sheet" hidden>
     <div class="panel center breakcard">

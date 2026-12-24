@@ -45,7 +45,7 @@ function toUrl(text) {
 }
 
 function go(text) {
-  if (lockedNow()) return;
+  if (lockedNow() || !parent.pinHash) return;
   const t = toUrl(text);
   if (t.search && BLOCK_SEARCH.test(t.q)) return showBlocked('That search is not for kids.', text);
   const why = siteBlockReason(t.url);
@@ -113,7 +113,7 @@ for (let i = 0; i < 8; i++) {
 
 // ---------- Sheets ----------
 document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => { b.closest('.sheet').hidden = true; });
-document.querySelectorAll('.sheet').forEach((s) => s.addEventListener('click', (e) => { if (e.target === s && s.id !== 'blocked' && s.id !== 'breakask') s.hidden = true; }));
+document.querySelectorAll('.sheet').forEach((s) => s.addEventListener('click', (e) => { if (e.target === s && s.id !== 'blocked' && s.id !== 'breakask' && s.id !== 'setup') s.hidden = true; }));
 
 // ---------- My Style ----------
 const STYLE = {
@@ -181,18 +181,35 @@ async function hashPin(pin) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 let parentOk = false;
+// First visit: an adult question and a new PIN come before everything else, so a child can't choose the PIN.
+let setupAnswer = 0;
+function newSetupQuestion() {
+  const a = 12 + Math.floor(Math.random() * 8), b = 6 + Math.floor(Math.random() * 4);
+  setupAnswer = a * b; $('setupq').textContent = `For grown-ups: what is ${a} × ${b}?`; $('setupsum').value = '';
+}
+function showSetup() { newSetupQuestion(); $('setuperr').textContent = ''; $('setup').hidden = false; }
+$('setupform').onsubmit = async (e) => {
+  e.preventDefault();
+  const pin = $('setuppin').value.trim(), fail = (m) => { $('setuperr').textContent = m; };
+  if (Number($('setupsum').value) !== setupAnswer) { newSetupQuestion(); return fail('Not quite. Ask a grown-up to help.'); }
+  if (!/^\d{4,12}$/.test(pin)) return fail('The PIN must be 4 to 12 digits.');
+  if (pin !== $('setuppin2').value.trim()) return fail("The two PINs don't match.");
+  parent.pinHash = await hashPin(pin); saveParent();
+  $('setuppin').value = $('setuppin2').value = ''; $('setup').hidden = true;
+};
+if (!parent.pinHash) showSetup();
 $('parentbtn').onclick = () => {
+  if (!parent.pinHash) return showSetup();
   parentOk = false;
   $('pinview').hidden = false; $('parentview').hidden = true; $('pin').value = ''; $('pinerr').textContent = '';
-  $('pinmsg').textContent = parent.pinHash ? 'Enter your parent PIN.' : 'First time! Choose a parent PIN (4+ digits) and keep it secret from the kids.';
+  $('pinmsg').textContent = 'Enter your parent PIN.';
   $('parents').hidden = false;
 };
 async function unlockParent() {
   const pin = $('pin').value.trim();
   if (pin.length < 4) { $('pinerr').textContent = 'PIN must be at least 4 digits.'; return; }
   const h = await hashPin(pin);
-  if (!parent.pinHash) { parent.pinHash = h; saveParent(); }
-  else if (h !== parent.pinHash) { $('pinerr').textContent = 'Wrong PIN.'; $('pin').value = ''; return; }
+  if (h !== parent.pinHash) { $('pinerr').textContent = 'Wrong PIN.'; $('pin').value = ''; return; }
   parentOk = true;
   $('blockedsites').value = parent.blocked.join('\n'); $('allowedsites').value = parent.allowed.join('\n'); $('newpin').value = ''; $('psaved').textContent = '';
   document.querySelectorAll('[data-engine]').forEach((b) => b.classList.toggle('on', b.dataset.engine === parent.engine));
@@ -254,7 +271,7 @@ function renderLock() {
   $('lockmsg').textContent = st.night ? 'Immani Kids is sleeping. Time for bed. Sweet dreams! 💤' : 'Time to play, read a book or go outside! 🌳⚽📚';
   clearInterval(lockTick); lockTick = null;
   if (on) {
-    document.querySelectorAll('.sheet').forEach((s) => { s.hidden = true; });
+    document.querySelectorAll('.sheet:not(#setup)').forEach((s) => { s.hidden = true; });
     if (!was) { $('lockpinrow').hidden = true; $('lockgrown').hidden = false; }
     const tick = () => {
       const t = lockState();
